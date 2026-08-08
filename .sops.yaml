@@ -1,0 +1,3 @@
+creation_rules:
+  - path_regex: terraform\.tfvars$
+    pgp: "24A937E4CA318A32E927F256399DBE0F4D4B02EB"

@@ -1,0 +1,2 @@
+proxmox_endpoint  = "https://100.115.148.42:8006"
+proxmox_api_token = "root@pam!terraform=<your-token-secret>"

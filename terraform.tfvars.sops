@@ -1,0 +1,15 @@
+{
+	"data": "ENC[AES256_GCM,data:x9528HJSxXgbi0ibeLtYZFlirhIodcenAQIKbcLbLc3XKk9yvxDTgsYnQPozJJu91yZeRgPEtNhAd5qp8cHr0L2NPyrD7MnuOlxV/hVpxN8cnKJz4Oa5dCeiJJfGd8dRwUtqC/EPi5lYc1CcnANjbaH3wxhV4b6ziR0fUTdDPNYs,iv:7pzWI+0eA0rE3efBAHW0E+Vv/G1nc2TXOpz4b24PrZ8=,tag:ZYKiUHzjqm93xeR+qPDTBw==,type:str]",
+	"sops": {
+		"lastmodified": "2026-08-08T18:41:23Z",
+		"mac": "ENC[AES256_GCM,data:PwhRG9s7jgMo2NSItd7PsFIfY2nKJ6bymlYEgigoOCZ09PjLW8+S7LSi1Xx4yeuNvVrX6AH4G3FYAOBAaeBr8OJfVUmxvKmoFm9NbwGONdz+3In6an22GuVGBdeZhVyekk2mkw46gGp3ktvfXY54Er8RyFh2OlmZLkovV+mmBYY=,iv:tVDbgYr1U0pJuFm5yVVgmBGdjsGCaejQheZ8psnKRhA=,tag:Pv4Ntqq8wdNZVUR2fp9ZGQ==,type:str]",
+		"pgp": [
+			{
+				"created_at": "2026-08-08T18:41:23Z",
+				"enc": "-----BEGIN PGP MESSAGE-----\n\nhQGMAwAAAAAAAAAAAQwArqNTjnWkPCcFToAECDMe/FSBKH4IBTb02Js84BjQTPoO\nGIbuYgVyHBoYr79onzuzlxFoyaeo9nRNndxcCjDqM55ShBBFyv03ia4QdC8+9Khk\n2oLk6kkVgBlQA2jgo0SMUsDbfizocjw6WxSI2djeSTAK6TEGkb1cEkWOaIWmURXI\nrKKqqkfKw4GODJCE1+0nKYIHi4vfaQeNtjwlS/ooHH1MrNvvuFe+rnzs3xDcpNuJ\nybuIPppECNtLUUkuyWKPqeW3U7xZt2Gt8JdDQAAXCu39veAiuMaY9zFv+Vy/pwf1\nQAfEK39PSdST5ni91JqTk1K1G1mFLvy/+WaizGFJ2va6wu0IwFgAc4eyvTCHIzxS\nDRFwPTSuDbdUQA9GJPlJwscQuV4YS37bYkf8wi630UbHmIGRdaaJoM8w3ifzAdig\nWBC1IRsdoie0ps6lADKCyYp3v0kS9Yi0ZFVEoZUjDW+ZMsaZyq2u8F5DiK9olNMs\n8nrATYnkOgl7H2n6PE6I0lwBTT0Hm3utdbzmEW2qfObAKPdj3oTOPEGhnf7B3sHn\nuV21eFSjcWrNIekaGClVtPP4nYEWjkyhYVAsBTTOuKcijx5IaEIfT7hBZQ5gZAPl\n+ks+HuWm+89kNm9mpA==\n=aMcd\n-----END PGP MESSAGE-----",
+				"fp": "24A937E4CA318A32E927F256399DBE0F4D4B02EB"
+			}
+		],
+		"version": "3.13.3"
+	}
+}
