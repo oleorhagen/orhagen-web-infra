@@ -50,6 +50,13 @@ resource "proxmox_virtual_environment_vm" "k3s_server" {
     type = "l26"
   }
 
+  agent {
+    enabled = true
+    timeout = "15m"
+    trim    = false
+    type    = "virtio"
+  }
+
   lifecycle {
     ignore_changes = [disk]
   }
