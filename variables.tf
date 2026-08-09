@@ -8,3 +8,8 @@ variable "proxmox_api_token" {
   description = "Proxmox API token in format: user@realm!tokenid=secret"
   sensitive   = true
 }
+
+variable "ssh_public_key" {
+  type        = string
+  description = "SSH public key to inject into new containers"
+}

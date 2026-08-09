@@ -185,3 +185,67 @@ resource "proxmox_virtual_environment_container" "pve_backup" {
     type             = "debian"
   }
 }
+
+
+resource "proxmox_virtual_environment_download_file" "debian12_template" {
+  content_type = "vztmpl"
+  datastore_id = "local"
+  node_name    = "pm1"
+  url          = "http://download.proxmox.com/images/system/debian-12-standard_12.12-1_amd64.tar.zst"
+}
+
+resource "proxmox_virtual_environment_container" "cfengine_hub" {
+  description   = "CFEngine policy hub"
+  node_name     = "pm1"
+  vm_id         = 105
+  started       = true
+  unprivileged  = true
+  start_on_boot = true
+
+  console {
+    enabled   = true
+    tty_count = 2
+    type      = "tty"
+  }
+
+  cpu {
+    architecture = "amd64"
+    cores        = 1
+  }
+
+  disk {
+    datastore_id = "local"
+    size         = 8
+  }
+
+  memory {
+    dedicated = 512
+    swap      = 0
+  }
+
+  initialization {
+    hostname = "cfengine-hub"
+
+    ip_config {
+      ipv4 {
+        address = "10.10.10.105/24"
+        gateway = "10.10.10.1"
+      }
+    }
+
+    user_account {
+      keys = [var.ssh_public_key]
+    }
+  }
+
+  network_interface {
+    bridge   = "vmbr0"
+    name     = "eth0"
+    firewall = true
+  }
+
+  operating_system {
+    template_file_id = proxmox_virtual_environment_download_file.debian12_template.id
+    type             = "debian"
+  }
+}
