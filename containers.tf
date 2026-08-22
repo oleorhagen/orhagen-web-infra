@@ -248,4 +248,9 @@ resource "proxmox_virtual_environment_container" "cfengine_hub" {
     template_file_id = proxmox_virtual_environment_download_file.debian12_template.id
     type             = "debian"
   }
+
+  device_passthrough {
+    path = "/dev/net/tun"
+    mode = "0666"
+  }
 }
