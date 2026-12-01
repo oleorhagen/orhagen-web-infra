@@ -21,7 +21,7 @@ resource "proxmox_virtual_environment_container" "postgresql_server" {
   }
 
   disk {
-    datastore_id = "local"
+    datastore_id = "local-lvm"
     size         = 8
   }
 
@@ -78,7 +78,7 @@ resource "proxmox_virtual_environment_container" "fileserver" {
   }
 
   disk {
-    datastore_id = "local"
+    datastore_id = "local-lvm"
     size         = 8
   }
 
@@ -100,7 +100,7 @@ resource "proxmox_virtual_environment_container" "fileserver" {
 
   mount_point {
     path      = "/mnt/wddisk"
-    volume    = "wddisk-lvm:vm-103-disk-2"
+    volume    = "t7-ssd:vm-103-disk-0"
     size      = "100G"
     backup    = true
     replicate = true
@@ -108,7 +108,7 @@ resource "proxmox_virtual_environment_container" "fileserver" {
 
   mount_point {
     path      = "/var/wddisk"
-    volume    = "wddisk-lvm:vm-103-disk-3"
+    volume    = "t7-ssd:vm-103-disk-1"
     size      = "100G"
     backup    = true
     replicate = true
@@ -137,7 +137,7 @@ resource "proxmox_virtual_environment_container" "pve_backup" {
   description  = "Backup server - external hard drive"
   node_name    = "pm1"
   vm_id        = 104
-  started      = true
+  started      = false # disk on wddisk-lvm is gone; rebuild pending
   unprivileged = true
 
   console {
@@ -214,7 +214,7 @@ resource "proxmox_virtual_environment_container" "cfengine_hub" {
   }
 
   disk {
-    datastore_id = "local"
+    datastore_id = "local-lvm"
     size         = 8
   }
 
@@ -252,5 +252,10 @@ resource "proxmox_virtual_environment_container" "cfengine_hub" {
   device_passthrough {
     path = "/dev/net/tun"
     mode = "0666"
+  }
+
+  lifecycle {
+    # The template is only used at creation; it may be removed from storage later.
+    ignore_changes = [operating_system[0].template_file_id]
   }
 }
