@@ -128,65 +128,6 @@ resource "proxmox_virtual_environment_container" "fileserver" {
 }
 
 
-import {
-  to = proxmox_virtual_environment_container.pve_backup
-  id = "pm1/104"
-}
-
-resource "proxmox_virtual_environment_container" "pve_backup" {
-  description  = "Backup server - external hard drive"
-  node_name    = "pm1"
-  vm_id        = 104
-  started      = false # disk on wddisk-lvm is gone; rebuild pending
-  unprivileged = true
-
-  console {
-    enabled   = true
-    tty_count = 2
-    type      = "tty"
-  }
-
-  cpu {
-    architecture = "amd64"
-    cores        = 4
-    units        = 1024
-  }
-
-  disk {
-    datastore_id = "wddisk-lvm"
-    size         = 100
-  }
-
-  memory {
-    dedicated = 4096
-    swap      = 4096
-  }
-
-  initialization {
-    hostname = "pve-backup"
-
-    ip_config {
-      ipv4 {
-        address = "10.10.10.104/24"
-        gateway = "10.10.10.1"
-      }
-    }
-  }
-
-  network_interface {
-    bridge      = "vmbr0"
-    name        = "eth0"
-    mac_address = "BC:24:11:D8:88:CE"
-    firewall    = true
-  }
-
-  operating_system {
-    template_file_id = ""
-    type             = "debian"
-  }
-}
-
-
 resource "proxmox_virtual_environment_download_file" "debian12_template" {
   content_type = "vztmpl"
   datastore_id = "local"
@@ -253,6 +194,91 @@ resource "proxmox_virtual_environment_container" "cfengine_hub" {
     path = "/dev/net/tun"
     mode = "0666"
   }
+
+  lifecycle {
+    # The template is only used at creation; it may be removed from storage later.
+    ignore_changes = [operating_system[0].template_file_id]
+  }
+}
+
+resource "proxmox_virtual_environment_download_file" "debian13_template" {
+  content_type = "vztmpl"
+  datastore_id = "local"
+  node_name    = "pm1"
+  url          = "http://download.proxmox.com/images/system/debian-13-standard_13.6-1_amd64.tar.zst"
+}
+
+# Replaces the TurnKey fileserver (103). Unprivileged: Samba only. k3s keeps
+# its own data on the VM's local /data disk, so no NFS is needed here.
+resource "proxmox_virtual_environment_container" "fileserver_v2" {
+  description   = "Fileserver (Samba), configured by CFEngine role_fileserver"
+  node_name     = "pm1"
+  vm_id         = 106
+  started       = true
+  unprivileged  = true
+  start_on_boot = true
+
+  features {
+    nesting = true
+  }
+
+  console {
+    enabled   = true
+    tty_count = 2
+    type      = "tty"
+  }
+
+  cpu {
+    architecture = "amd64"
+    cores        = 1
+  }
+
+  disk {
+    datastore_id = "local-lvm"
+    size         = 8
+  }
+
+  # Shared data lives on the T7 SSD, not on the root disk.
+  mount_point {
+    volume = "t7-ssd"
+    size   = "100G"
+    path   = "/srv/share"
+    backup = true
+  }
+
+  memory {
+    dedicated = 512
+    swap      = 512
+  }
+
+  initialization {
+    hostname = "fileserver"
+
+    ip_config {
+      ipv4 {
+        address = "10.10.10.106/24"
+        gateway = "10.10.10.1"
+      }
+    }
+
+    user_account {
+      keys = [var.ssh_public_key]
+    }
+  }
+
+  network_interface {
+    bridge   = "vmbr0"
+    name     = "eth0"
+    firewall = true
+  }
+
+  operating_system {
+    template_file_id = proxmox_virtual_environment_download_file.debian13_template.id
+    type             = "debian"
+  }
+
+  # No /dev/net/tun passthrough: the API token isn't root@pam, which Proxmox
+  # requires for it. install-tailscale falls back to userspace networking.
 
   lifecycle {
     # The template is only used at creation; it may be removed from storage later.
