@@ -24,13 +24,31 @@ resource "proxmox_virtual_environment_vm" "k3s_server" {
     dedicated = 8192
   }
 
+  # Root disk (Ubuntu, k3s binaries, container images).
   disk {
-    datastore_id      = "local"
+    datastore_id      = "local-lvm"
     interface         = "scsi0"
-    file_format       = "qcow2"
-    path_in_datastore = "100/vm-100-disk-0.qcow2"
-    size              = 25
+    file_format       = "raw"
+    path_in_datastore = "vm-100-disk-0"
+    size              = 35
     iothread          = true
+    discard           = "on" # pass guest fstrim through to the thin pool
+    ssd               = true
+    backup            = true
+  }
+
+  # Data disk: /data in the guest (ext4, label "data"), where k3s local-path
+  # puts PVCs. Formatting/mounting is CFEngine's job (role_k3s_server).
+  # Grow with `size` here, then `resize2fs /dev/sdb` in the guest.
+  disk {
+    datastore_id      = "t7-ssd"
+    interface         = "scsi1"
+    file_format       = "raw"
+    path_in_datastore = "vm-100-disk-0"
+    size              = 100
+    iothread          = true
+    discard           = "on"
+    ssd               = true
     backup            = true
   }
 
@@ -55,9 +73,5 @@ resource "proxmox_virtual_environment_vm" "k3s_server" {
     timeout = "15m"
     trim    = false
     type    = "virtio"
-  }
-
-  lifecycle {
-    ignore_changes = [disk]
   }
 }
