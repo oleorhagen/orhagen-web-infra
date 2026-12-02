@@ -1,3 +1,10 @@
 proxmox_endpoint  = "https://100.115.148.42:8006"
 proxmox_api_token = "root@pam!terraform=<your-token-secret>"
 ssh_public_key    = "ssh-rsa AAAA..."
+flux_git_identity     = <<-EOT
+  -----BEGIN OPENSSH PRIVATE KEY-----
+  ...
+  EOT
+flux_git_identity_pub = "ssh-ed25519 AAAA..."
+flux_git_known_hosts  = "gitlab.com ssh-ed25519 AAAA..."
+sops_age_key          = "AGE-SECRET-KEY-1..."
