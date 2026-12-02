@@ -164,24 +164,17 @@ data "talos_machine_configuration" "this" {
   machine_secrets  = talos_machine_secrets.this.machine_secrets
   talos_version    = local.talos_version
 
+  # Talos >= 1.14 generates the multi-document config format, and refuses
+  # settings duplicated in the legacy v1alpha1 document. So install, hostname,
+  # apiserver SANs and control-plane scheduling are patched into their own
+  # documents below rather than under machine/cluster.
   config_patches = [
     yamlencode({
       machine = {
-        install = {
-          disk  = "/dev/sda"
-          image = data.talos_image_factory_urls.this.urls.installer
-        }
-        network = {
-          hostname = "talos-1"
-        }
         # Reached through the SSH tunnel as 127.0.0.1.
         certSANs = [local.talos_endpoint, local.talos_node]
       }
       cluster = {
-        allowSchedulingOnControlPlanes = true
-        apiServer = {
-          certSANs = [local.talos_endpoint, local.talos_node]
-        }
         # Applied once at bootstrap; afterwards Flux manages the operator and
         # the FluxInstance from the flux repo.
         extraManifests = [
@@ -194,6 +187,35 @@ data "talos_machine_configuration" "this" {
           },
         ]
       }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "UnattendedInstallConfig"
+      installer = {
+        image = data.talos_image_factory_urls.this.urls.installer
+      }
+      provisioning = {
+        diskSelector = {
+          match = "disk.dev_path == \"/dev/sda\""
+        }
+      }
+    }),
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "HostnameConfig"
+      auto       = { "$patch" = "delete" } # conflicts with a static hostname
+      hostname   = "talos-1"
+    }),
+    yamlencode({
+      apiVersion    = "v1alpha1"
+      kind          = "KubeAPIServerConfig"
+      certExtraSANs = [local.talos_endpoint, local.talos_node]
+    }),
+    # Single node: allow workloads on the control plane.
+    yamlencode({
+      apiVersion = "v1alpha1"
+      kind       = "KubeNodeConfig"
+      taints     = { "$patch" = "delete" }
     }),
     yamlencode({
       apiVersion = "v1alpha1"
