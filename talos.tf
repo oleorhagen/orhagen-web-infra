@@ -75,16 +75,20 @@ resource "proxmox_virtual_environment_vm" "talos" {
   bios          = "seabios"
   scsi_hardware = "virtio-scsi-single"
   started       = true
-  on_boot       = true
+  # Off while pm1's freezes are investigated: started by hand, never
+  # together with VM 100.
+  on_boot = false
 
   cpu {
     cores = 2
     type  = "x86-64-v2-AES"
   }
 
-  # 8192 once VM 100 is gone; pm1 has ~5.6 GB free while both run.
+  # Same as the k3s VM. At 4096 the full workload (monitoring stack, Loki,
+  # MinIO, ...) ran the guest out of memory, and pm1 froze shortly after.
+  # Don't run this together with VM 100: 2 x 8 GB doesn't fit on pm1.
   memory {
-    dedicated = 4096
+    dedicated = 8192
   }
 
   # System disk (/dev/sda): Talos itself, container images, etcd.
